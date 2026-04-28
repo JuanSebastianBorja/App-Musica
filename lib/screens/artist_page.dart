@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../providers/spotify_provider.dart';
+import '../providers/deezer_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/loading_indicator.dart';
 import '../widgets/track_tile.dart';
@@ -20,8 +20,10 @@ class _ArtistPageState extends State<ArtistPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<SpotifyProvider>(context, listen: false)
-          .getTopTracks(widget.artist['name'] as String? ?? '');
+      Provider.of<DeezerProvider>(context, listen: false).getTopTracks(
+        widget.artist['name'] as String? ?? '',
+        artistId: widget.artist['id']?.toString(),
+      );
     });
   }
 
@@ -31,7 +33,8 @@ class _ArtistPageState extends State<ArtistPage> {
         imageUrl: imageUrl,
         fit: BoxFit.cover,
         placeholder: (context, url) => const SizedBox.shrink(),
-        errorWidget: (context, url, error) => Image.asset('assets/img/noimage.png', fit: BoxFit.cover),
+        errorWidget: (context, url, error) =>
+            Image.asset('assets/img/noimage.png', fit: BoxFit.cover),
       );
     }
     return Image.asset('assets/img/noimage.png', fit: BoxFit.cover);
@@ -40,7 +43,9 @@ class _ArtistPageState extends State<ArtistPage> {
   @override
   Widget build(BuildContext context) {
     final images = widget.artist['images'] as List?;
-    final imageUrl = (images != null && images.isNotEmpty) ? images[0]['url'] as String : '';
+    final imageUrl = (images != null && images.isNotEmpty)
+        ? images[0]['url'] as String
+        : '';
     int followers = widget.artist['followers']?['total'] ?? 0;
     if (followers == 0) {
       final nameStr = widget.artist['name'] as String? ?? 'Artist';
@@ -103,14 +108,24 @@ class _ArtistPageState extends State<ArtistPage> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+                vertical: 10.0,
+              ),
               child: Row(
                 children: [
-                  const Icon(Icons.people_alt_rounded, color: AppTheme.textGrey, size: 18),
+                  const Icon(
+                    Icons.people_alt_rounded,
+                    color: AppTheme.textGrey,
+                    size: 18,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${_formatFollowers(followers)} seguidores',
-                    style: const TextStyle(color: AppTheme.textGrey, fontSize: 13),
+                    style: const TextStyle(
+                      color: AppTheme.textGrey,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -129,7 +144,7 @@ class _ArtistPageState extends State<ArtistPage> {
               ),
             ),
           ),
-          Consumer<SpotifyProvider>(
+          Consumer<DeezerProvider>(
             builder: (context, provider, child) {
               if (provider.isLoadingTopTracks) {
                 return const SliverFillRemaining(
@@ -149,13 +164,14 @@ class _ArtistPageState extends State<ArtistPage> {
               }
 
               return SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final track = provider.topTracks[index];
-                    return TrackTile(track: track, index: index, queue: provider.topTracks);
-                  },
-                  childCount: provider.topTracks.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final track = provider.topTracks[index];
+                  return TrackTile(
+                    track: track,
+                    index: index,
+                    queue: provider.topTracks,
+                  );
+                }, childCount: provider.topTracks.length),
               );
             },
           ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../providers/spotify_provider.dart';
+import '../providers/deezer_provider.dart';
 import '../theme/app_theme.dart';
 
 class TrackTile extends StatelessWidget {
@@ -13,7 +13,7 @@ class TrackTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SpotifyProvider>(context);
+    final provider = Provider.of<DeezerProvider>(context);
 
     final album = track['album'] as Map<String, dynamic>?;
     final albumImages = album?['images'] as List?;

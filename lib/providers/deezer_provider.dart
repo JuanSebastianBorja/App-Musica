@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
-import '../services/spotify_service.dart';
+import '../services/deezer_service.dart';
 
-class SpotifyProvider extends ChangeNotifier {
-  final SpotifyService _spotifyService = SpotifyService();
+class DeezerProvider extends ChangeNotifier {
+  final DeezerService _deezerService = DeezerService();
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   List<dynamic> newReleases = [];
@@ -23,7 +23,7 @@ class SpotifyProvider extends ChangeNotifier {
   List<dynamic> _queue = [];
   int _queueIndex = -1;
 
-  SpotifyProvider() {
+  DeezerProvider() {
     getNewReleases();
     _audioPlayer.onPlayerComplete.listen((_) => playNext());
     _audioPlayer.onPositionChanged.listen((pos) {
@@ -46,7 +46,7 @@ class SpotifyProvider extends ChangeNotifier {
     isLoadingNewReleases = true;
     notifyListeners();
     try {
-      newReleases = await _spotifyService.getNewReleases();
+      newReleases = await _deezerService.getNewReleases();
     } catch (_) {}
     isLoadingNewReleases = false;
     notifyListeners();
@@ -61,18 +61,21 @@ class SpotifyProvider extends ChangeNotifier {
     isLoadingSearch = true;
     notifyListeners();
     try {
-      searchResults = await _spotifyService.getArtistas(term);
+      searchResults = await _deezerService.getArtistas(term);
     } catch (_) {}
     isLoadingSearch = false;
     notifyListeners();
   }
 
-  Future<void> getTopTracks(String artistName) async {
+  Future<void> getTopTracks(String artistName, {String? artistId}) async {
     isLoadingTopTracks = true;
     topTracks = [];
     notifyListeners();
     try {
-      topTracks = await _spotifyService.getTopTracks(artistName);
+      topTracks = await _deezerService.getTopTracks(
+        artistName,
+        artistId: artistId,
+      );
     } catch (_) {}
     isLoadingTopTracks = false;
     notifyListeners();
@@ -96,7 +99,11 @@ class SpotifyProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> playPause(String url, dynamic track, {List<dynamic>? queue}) async {
+  Future<void> playPause(
+    String url,
+    dynamic track, {
+    List<dynamic>? queue,
+  }) async {
     try {
       if (currentlyPlayingUrl == url) {
         if (isPlaying) {

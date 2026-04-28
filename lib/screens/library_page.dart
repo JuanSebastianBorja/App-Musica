@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/spotify_provider.dart';
+import '../providers/deezer_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/track_tile.dart';
 
@@ -19,7 +19,7 @@ class LibraryPage extends StatelessWidget {
     return Container(
       color: AppTheme.backgroundBlack,
       child: SafeArea(
-        child: Consumer<SpotifyProvider>(
+        child: Consumer<DeezerProvider>(
           builder: (context, provider, child) {
             return CustomScrollView(
               slivers: [

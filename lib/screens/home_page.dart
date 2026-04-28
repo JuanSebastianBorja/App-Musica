@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/spotify_provider.dart';
+import '../providers/deezer_provider.dart';
 import '../widgets/custom_card.dart';
 import '../widgets/loading_indicator.dart';
 import '../widgets/mini_player.dart';
@@ -72,7 +72,7 @@ class _HomeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spotifyProvider = Provider.of<SpotifyProvider>(context);
+    final deezerProvider = Provider.of<DeezerProvider>(context);
 
     return Container(
       decoration: const BoxDecoration(
@@ -84,10 +84,10 @@ class _HomeContent extends StatelessWidget {
         ),
       ),
       child: SafeArea(
-        child: spotifyProvider.isLoadingNewReleases
+        child: deezerProvider.isLoadingNewReleases
             ? const LoadingIndicator(text: 'Cargando Lanzamientos...')
             : RefreshIndicator(
-                onRefresh: spotifyProvider.getNewReleases,
+          onRefresh: deezerProvider.getNewReleases,
                 color: AppTheme.spotifyGreen,
                 backgroundColor: AppTheme.surfaceBlack,
                 child: CustomScrollView(
@@ -144,7 +144,7 @@ class _HomeContent extends StatelessWidget {
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
-                            final album = spotifyProvider.newReleases[index];
+                            final album = deezerProvider.newReleases[index];
                             final images = album['images'] as List?;
                             final imageUrl = (images != null && images.isNotEmpty)
                                 ? images[0]['url'] as String
@@ -174,7 +174,7 @@ class _HomeContent extends StatelessWidget {
                               },
                             );
                           },
-                          childCount: spotifyProvider.newReleases.length,
+                          childCount: deezerProvider.newReleases.length,
                         ),
                       ),
                     ),
